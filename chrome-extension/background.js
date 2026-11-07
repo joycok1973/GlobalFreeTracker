@@ -222,21 +222,34 @@ function attemptFill(tabId) {
   entry.attempts++;
   entry.injected = true;
 
-  const carrierConfig = toInjectableConfig(HOSTNAME_TO_CONFIG[entry.hostname]);
+  const baseConfig = toInjectableConfig(HOSTNAME_TO_CONFIG[entry.hostname]);
+  const followUp   = baseConfig?.followUp;
 
-  chrome.scripting.executeScript({
-    target: { tabId },
-    func:   fillBookingNumber,
-    args:   [entry.bookingNo, entry.hostname, carrierConfig, entry.searchType]
-  }).then(results => {
-    const result = results?.[0]?.result;
-    const filled = result?.ok === true;
-    if (filled) {
-      console.log('[ShippingTracker] Fill succeeded on tab %d (attempt %d): submit=%s', tabId, entry.attempts, result.submit);
-      pendingFills.delete(tabId);
-    } else {
-      console.log('[ShippingTracker] Fill not done on tab %d (attempt %d), waiting for next load…', tabId, entry.attempts);
-    }
+  // Two-step carriers (e.g. Hapag-Lloyd): the first page's search redirects to a second
+  // page that asks for the number again. Pick the config for the page the tab is on now.
+  chrome.tabs.get(tabId).then(tab => {
+    const onFollowUpPage = !!followUp && (tab.url ?? '').includes(followUp.urlIncludes);
+    const carrierConfig  = onFollowUpPage ? { ...baseConfig, ...followUp } : baseConfig;
+
+    return chrome.scripting.executeScript({
+      target: { tabId },
+      func:   fillBookingNumber,
+      args:   [entry.bookingNo, entry.hostname, carrierConfig, entry.searchType]
+    }).then(results => {
+      const result = results?.[0]?.result;
+      const filled = result?.ok === true;
+      if (filled && followUp && !onFollowUpPage) {
+        // First page done — keep the entry so the redirect target gets filled too.
+        // (injected stays true until the next navigation commits.)
+        console.log('[ShippingTracker] First-page fill done on tab %d: submit=%s — waiting for %s', tabId, result.submit, followUp.urlIncludes);
+        entry.attempts = 0;
+      } else if (filled) {
+        console.log('[ShippingTracker] Fill succeeded on tab %d (attempt %d): submit=%s', tabId, entry.attempts, result.submit);
+        pendingFills.delete(tabId);
+      } else {
+        console.log('[ShippingTracker] Fill not done on tab %d (attempt %d), waiting for next load…', tabId, entry.attempts);
+      }
+    });
   }).catch(err => {
     console.error('[ShippingTracker] Script injection failed (attempt %d):', entry.attempts, err);
   });
