@@ -195,8 +195,11 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
           // button would otherwise be chosen (and skipped) forever.
           const btn = $$(sel).find(isVisible);
           if (!btn) continue;
-          // Wait up to 1 s for framework to enable the button
-          for (let i = 0; i < 7 && btn.disabled; i++) await sleep(150);
+          // Wait for the framework to enable the button: ~1 s by default, longer when the
+          // carrier sets submitEnableWaitMs (e.g. Hapag's tracking page keeps Search
+          // disabled until its Cloudflare check reports success).
+          const enableWaits = Math.ceil((config.submitEnableWaitMs ?? 1050) / 150);
+          for (let i = 0; i < enableWaits && btn.disabled; i++) await sleep(150);
           if (btn.disabled) { btn.disabled = false; btn.removeAttribute('disabled'); }
           await humanClick(btn);
           console.log('[ShippingTracker] Clicked submit via: %s (attempt %d)', sel, attempt + 1);

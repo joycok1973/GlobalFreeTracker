@@ -26,6 +26,28 @@ CARRIER_CONFIGS['HLCU'] = {
   ],
   submitMethod: 'enter',
 
+  // The home-page search redirects to the new Tracking app
+  // (https://www.hapag-lloyd.com/solutions/tracking/#/), which asks for the number
+  // again. When the tab lands there, the fill runs a second time with these overrides.
+  followUp: {
+    urlIncludes: '/solutions/tracking',
+    inputSelectors: [
+      'input[placeholder*="B/L" i]',            // "Container, Booking or B/L No."
+      'input[placeholder*="Booking" i]',
+      'input[placeholder*="Container" i]',
+      'input[type="search"]',
+      'input[type="text"]:not([type="hidden"])'
+    ],
+    submitSelectors: [
+      'button[type="submit"]',
+      'button[aria-label*="search" i]',
+      'button[class*="search" i]',
+      'button[id*="search" i]'
+    ],
+    submitMethod: 'click',        // click Search; falls back to form submit / Enter
+    submitEnableWaitMs: 15000     // Search stays disabled until the Cloudflare check passes
+  },
+
   scrape() {
     // TODO: extract tracking results from Hapag-Lloyd page
   }
