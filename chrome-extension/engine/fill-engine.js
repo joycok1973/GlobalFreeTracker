@@ -419,6 +419,29 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
   // seconds. We wait only for the elements we need, via the polls below.
   if (config.initialDelay) await sleep(config.initialDelay);
 
+  // Optional: wait for the page's own human-verification widget (e.g. Cloudflare
+  // Turnstile) to finish before touching the form. The widget is a cross-origin
+  // iframe, but on success it writes its token into a hidden input in the page
+  // (input[name="cf-turnstile-response"]) — so wait until that input has a value.
+  // We never interact with the widget; if it isn't on the page we carry on.
+  if (config.waitForVerification) {
+    const v = config.waitForVerification;
+    const tokenEl = () => document.querySelector(v.tokenSelector);
+    // 1) give the widget time to appear
+    for (let t = 0; t < (v.appearTimeoutMs ?? 8000) && !tokenEl(); t += 250) await sleep(250);
+    if (tokenEl()) {
+      // 2) wait until it reports success (token filled in)
+      let t = 0;
+      for (; t < (v.timeoutMs ?? 90000) && !(tokenEl()?.value); t += 250) await sleep(250);
+      if (!tokenEl()?.value) {
+        console.warn('[ShippingTracker] Verification not completed on %s — not filling', hostname);
+        return { ok: false, stage: 'verification-pending' };
+      }
+      console.log('[ShippingTracker] Verification complete on %s after %d ms', hostname, t);
+      await sleep(rand(300, 600)); // let the page react (e.g. enable Search)
+    }
+  }
+
   // Consent-only carriers (URL-template result pages, no form to fill — e.g. Maersk):
   // there's nothing to type; just dismiss the cookie banner, which may load async.
   if (!(config.inputSelectors?.length)) {

@@ -44,6 +44,12 @@ CARRIER_CONFIGS['HLCU'] = {
       'button[class*="search" i]',
       'button[id*="search" i]'
     ],
+    // Wait for the page's Cloudflare check to show "Success!" before entering the number.
+    waitForVerification: {
+      tokenSelector:   'input[name="cf-turnstile-response"]',
+      appearTimeoutMs: 8000,      // widget not shown within 8 s → fill right away
+      timeoutMs:       90000      // give the check up to 90 s to pass
+    },
     submitMethod: 'click',        // click Search; falls back to form submit / Enter
     submitEnableWaitMs: 15000     // Search stays disabled until the Cloudflare check passes
   },
