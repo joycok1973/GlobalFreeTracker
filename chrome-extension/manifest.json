@@ -10,6 +10,7 @@
   ],
   "host_permissions": [
     "https://ecomm.one-line.com/*",
+    "https://www.one-line.com/*",
     "https://www.msc.com/*",
     "https://www.oocl.com/*",
     "https://www.track-trace.com/*",
