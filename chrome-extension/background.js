@@ -99,6 +99,38 @@ function resolveCarrier(value, queryType) {
 // (For local dev, point this at 'http://localhost:4200'.)
 const MANUAL_SELECT_URL = 'https://tracking.globaltechmentor.com/extension/tracker.html';
 
+// ── Copy the tracked number to the clipboard ──────────────────────────────────
+// So the user can paste it themselves if a carrier page's auto-fill/search fails.
+// Service workers have no DOM/clipboard, so this goes through a hidden offscreen page.
+let offscreenCreating = null;
+async function ensureOffscreenDocument() {
+  const url = chrome.runtime.getURL('offscreen.html');
+  const existing = await chrome.runtime.getContexts({
+    contextTypes: ['OFFSCREEN_DOCUMENT'],
+    documentUrls: [url]
+  });
+  if (existing.length) return;
+  if (!offscreenCreating) {
+    offscreenCreating = chrome.offscreen.createDocument({
+      url:           'offscreen.html',
+      reasons:       ['CLIPBOARD'],
+      justification: 'Copy the tracked MBL / booking / container number for manual pasting'
+    }).finally(() => { offscreenCreating = null; });
+  }
+  await offscreenCreating;
+}
+
+async function copyToClipboard(text) {
+  if (!text) return;
+  try {
+    await ensureOffscreenDocument();
+    const res = await chrome.runtime.sendMessage({ target: 'offscreen', action: 'COPY_TO_CLIPBOARD', text });
+    console.log('[ShippingTracker] Copied "%s" to clipboard: %s', text, res?.ok ? 'ok' : 'failed');
+  } catch (err) {
+    console.warn('[ShippingTracker] Clipboard copy failed:', err);
+  }
+}
+
 // ── Shared: open carrier tab and queue form fill ─────────────────────────────
 // scac        — optional: carrier chosen by the user in the app (overrides detection).
 // senderTabId — optional: when the user picked a carrier in the app, navigate that same
@@ -119,6 +151,7 @@ function openTracking(bookingNo, sendResponse, scac, senderTabId) {
     const appUrl = MANUAL_SELECT_URL + sep + 'v=' + chrome.runtime.getManifest().version
                  + '&refno=' + encodeURIComponent(bookingNo);
     console.log('[ShippingTracker] No carrier for "%s" — opening app for manual selection', bookingNo);
+    copyToClipboard(bookingNo);
     chrome.tabs.create({ url: appUrl, active: true }, (tab) => {
       if (sendResponse) sendResponse({ success: true, tabId: tab.id, carrier: null, manualSelect: true });
     });
@@ -132,6 +165,10 @@ function openTracking(bookingNo, sendResponse, scac, senderTabId) {
   const searchBookingNo = searchType === 'container'
     ? bookingNo.toUpperCase().replace(/[\s-]/g, '')
     : (carrier.stripPrefix ? bookingNo.substring(4) : bookingNo);
+
+  // Copy exactly what goes into the carrier's search box (e.g. ONE: without "ONEY"),
+  // so a manual paste works if the automatic search doesn't.
+  copyToClipboard(searchBookingNo);
 
   // Resolve final URL — prefer a per-type template (e.g. COSCO: container vs B/L sets
   // the page's trackingType), then a generic urlTemplate, else the plain url.
