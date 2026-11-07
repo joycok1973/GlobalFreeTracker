@@ -15,6 +15,16 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const rand  = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
+  // Form lookups (input + submit) run against a query root. Normally that's the
+  // document; carriers whose form lives inside a web component's open shadow root
+  // (e.g. ZIM's <tracing-v1>) set config.shadowHost to that element's selector.
+  // Returns null while the component hasn't rendered its shadow root yet.
+  const queryRoot = () => config.shadowHost
+    ? (document.querySelector(config.shadowHost)?.shadowRoot ?? null)
+    : document;
+  const $  = sel => queryRoot()?.querySelector(sel) ?? null;
+  const $$ = sel => [...(queryRoot()?.querySelectorAll(sel) ?? [])];
+
   function keyProps(char) {
     const upper = char.toUpperCase();
     const code  = /[A-Z]/.test(upper) ? `Key${upper}` : /[0-9]/.test(char) ? `Digit${char}` : char;
@@ -158,7 +168,7 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
       const form = filledEl.closest('form');
       if (form) {
         // Wait for Alpine.js to enable the submit button before submitting
-        const btn = document.querySelector(config.submitSelectors[0]);
+        const btn = $(config.submitSelectors[0]);
         if (btn) {
           for (let i = 0; i < 8 && btn.disabled; i++) await sleep(150);
         }
@@ -183,7 +193,7 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
           // Pick the first VISIBLE match, not just the first: pages like Evergreen's
           // ShipmentLink have one Submit button per tab, and an earlier hidden tab's
           // button would otherwise be chosen (and skipped) forever.
-          const btn = [...document.querySelectorAll(sel)].find(isVisible);
+          const btn = $$(sel).find(isVisible);
           if (!btn) continue;
           // Wait up to 1 s for framework to enable the button
           for (let i = 0; i < 7 && btn.disabled; i++) await sleep(150);
@@ -366,7 +376,7 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
     const inputSelectors = config.inputSelectorsByType?.[searchType] ?? config.inputSelectors;
     for (const sel of inputSelectors) {
       try {
-        const el = document.querySelector(sel);
+        const el = $(sel);
         if (!el || el.disabled || el.readOnly) continue;
         if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') continue;
         const r = el.getBoundingClientRect();
@@ -383,7 +393,7 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
           const result = await selectSearchType(searchType, { wait: true }); // waits until displayed
           if (result === 'changed') {
             await sleep(rand(150, 300));                           // let the input clear settle
-            const again = document.querySelector(sel) || el;       // selecting may re-render
+            const again = $(sel) || el;       // selecting may re-render
             await humanType(again, bookingNo);                     // enter the value again
           }
         }
@@ -392,7 +402,7 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
         // to isolate whether the slowness is the search/results load vs our fill.
         const submit = config.skipSubmit
           ? 'skipped(diagnostic)'
-          : await submitForm(document.querySelector(sel) || el);
+          : await submitForm($(sel) || el);
         return { ok: true, stage: 'submitted', inputSelector: sel, submit };
       } catch {}
     }
@@ -417,6 +427,12 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
   }
 
   await dismissConsentBanner();
+
+  // Shadow-DOM carriers: the MutationObserver fallback below can't see changes inside
+  // the shadow root, so poll (~10 s) until the component has rendered an input.
+  if (config.shadowHost) {
+    for (let i = 0; i < 50 && !$('input, textarea'); i++) await sleep(200);
+  }
 
   const first = await tryFill();
   if (first) {
