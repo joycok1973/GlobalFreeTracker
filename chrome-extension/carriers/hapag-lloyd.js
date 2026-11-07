@@ -50,7 +50,9 @@ CARRIER_CONFIGS['HLCU'] = {
       appearTimeoutMs: 8000,      // widget not shown within 8 s → fill right away
       timeoutMs:       90000      // give the check up to 90 s to pass
     },
-    submitMethod: 'click',        // click Search; falls back to form submit / Enter
+    submitMethod: 'click',
+    submitNearInput: true,        // Search is a magnifier icon inside the input box, not a submit button
+    noFormSubmit: true,           // never native-submit: it reloads the page and loses the number
     submitEnableWaitMs: 15000     // Search stays disabled until the Cloudflare check passes
   },
 

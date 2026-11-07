@@ -164,6 +164,38 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
       return 'enter';
     }
 
+    // Search icon inside the input box (e.g. Hapag's tracking page: a magnifier icon,
+    // not a submit button). Walk up from the input a few levels and click the nearest
+    // visible clickable thing — skipping info/help icons beside the box.
+    if (config.submitNearInput) {
+      const isVisible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      const isInfo    = el => /info|help|tooltip/i.test(
+        [el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('class'),
+         el.getAttribute('data-icon'), el.getAttribute('icon'), el.textContent?.trim()].join(' '));
+      const CANDIDATES = 'button, [role="button"], a, [class*="search" i]:not(input), [aria-label*="search" i]:not(input), svg, i, img';
+      for (let i = 0; i < 25; i++) {                     // ~5 s for the icon to render
+        let node = filledEl.parentElement;
+        for (let depth = 0; node && depth < 3; depth++, node = node.parentElement) {
+          const hit = [...node.querySelectorAll(CANDIDATES)]
+            .filter(el => el !== filledEl && !el.contains(filledEl) && isVisible(el))
+            .map(el => (el.closest('button, [role="button"], a') && node.contains(el.closest('button, [role="button"], a')))
+                       ? el.closest('button, [role="button"], a') : el)
+            .find(el => !isInfo(el));
+          if (hit) {
+            const enableWaits = Math.ceil((config.submitEnableWaitMs ?? 1050) / 150);
+            for (let w = 0; w < enableWaits && hit.disabled; w++) await sleep(150);
+            await humanClick(hit);
+            console.log('[ShippingTracker] Clicked search icon next to input: <%s class="%s">', hit.tagName.toLowerCase(), hit.getAttribute('class') ?? '');
+            return 'click:near-input';
+          }
+        }
+        await sleep(200);
+      }
+      console.warn('[ShippingTracker] No search icon next to the input on %s — pressing Enter', hostname);
+      await pressEnter(filledEl);
+      return 'enter-fallback';
+    }
+
     if (config.submitMethod === 'request-submit') {
       const form = filledEl.closest('form');
       if (form) {
@@ -215,8 +247,11 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
     if (form) {
       const btn = form.querySelector('button[type="submit"], input[type="submit"], a[onclick]');
       if (btn) { await humanClick(btn); return 'click:form-fallback'; }
-      form.submit();
-      return 'form-submit';
+      // A native form.submit() reloads the page — SPA carriers (noFormSubmit) skip it.
+      if (!config.noFormSubmit) {
+        form.submit();
+        return 'form-submit';
+      }
     }
 
     await pressEnter(filledEl);
