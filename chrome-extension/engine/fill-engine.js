@@ -169,23 +169,44 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
     // visible clickable thing — skipping info/help icons beside the box.
     if (config.submitNearInput) {
       const isVisible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-      const isInfo    = el => /info|help|tooltip/i.test(
-        [el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('class'),
-         el.getAttribute('data-icon'), el.getAttribute('icon'), el.textContent?.trim()].join(' '));
+      // Everything that describes an icon: its own attributes/text plus those of any
+      // nested svg / <use href="#icon-search"> / <img src> / icon-font element.
+      const describe  = el => [el, ...el.querySelectorAll('*')].slice(0, 20).map(n =>
+        [n.getAttribute('aria-label'), n.getAttribute('title'), n.getAttribute('class'), n.getAttribute('id'),
+         n.getAttribute('data-icon'), n.getAttribute('icon'), n.getAttribute('data-testid'), n.getAttribute('name'),
+         n.getAttribute('href'), n.getAttribute('xlink:href'), n.getAttribute('src'), n.getAttribute('alt')].join(' ')
+      ).join(' ') + ' ' + (el.textContent?.trim() ?? '');
+      // Never click: info/help icons beside the box, or a clear (×) button — clicking
+      // that wipes the number we just entered.
+      const isSkip    = el => /info|help|tooltip|clear|close|reset|remove|delete|cancel|erase|\bx\b|×|✕/i.test(describe(el));
+      const isSearch  = el => /search|magnif|lookup|submit|find|track/i.test(describe(el));
       const CANDIDATES = 'button, [role="button"], a, [class*="search" i]:not(input), [aria-label*="search" i]:not(input), svg, i, img';
+      const CLICKABLE  = 'button, [role="button"], a';
       for (let i = 0; i < 25; i++) {                     // ~5 s for the icon to render
         let node = filledEl.parentElement;
         for (let depth = 0; node && depth < 3; depth++, node = node.parentElement) {
-          const hit = [...node.querySelectorAll(CANDIDATES)]
+          const found = [...node.querySelectorAll(CANDIDATES)]
             .filter(el => el !== filledEl && !el.contains(filledEl) && isVisible(el))
-            .map(el => (el.closest('button, [role="button"], a') && node.contains(el.closest('button, [role="button"], a')))
-                       ? el.closest('button, [role="button"], a') : el)
-            .find(el => !isInfo(el));
+            .map(el => (el.closest(CLICKABLE) && node.contains(el.closest(CLICKABLE))) ? el.closest(CLICKABLE) : el)
+            .filter(el => !isSkip(el));
+          // Prefer an icon that says it's search; otherwise the first unlabelled one.
+          const hit = found.find(isSearch) ?? found[0];
           if (hit) {
             const enableWaits = Math.ceil((config.submitEnableWaitMs ?? 1050) / 150);
             for (let w = 0; w < enableWaits && hit.disabled; w++) await sleep(150);
             await humanClick(hit);
-            console.log('[ShippingTracker] Clicked search icon next to input: <%s class="%s">', hit.tagName.toLowerCase(), hit.getAttribute('class') ?? '');
+            console.log('[ShippingTracker] Clicked search icon next to input: %s', hit.outerHTML.slice(0, 200));
+
+            // Guard: if that click just emptied the box (it was a clear button after
+            // all), put the number back and search with Enter instead.
+            await sleep(rand(500, 700));
+            const box = filledEl.isConnected ? filledEl : null;
+            if (box && !box.value) {
+              console.warn('[ShippingTracker] Input was cleared by that click — re-entering and pressing Enter');
+              await instantFill(box, bookingNo);
+              await pressEnter(box);
+              return 'enter-after-clear';
+            }
             return 'click:near-input';
           }
         }
