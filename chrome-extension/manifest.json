@@ -6,7 +6,9 @@
   "permissions": [
     "scripting",
     "contextMenus",
-    "webNavigation"
+    "webNavigation",
+    "offscreen",
+    "clipboardWrite"
   ],
   "host_permissions": [
     "https://ecomm.one-line.com/*",
