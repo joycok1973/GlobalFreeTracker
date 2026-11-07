@@ -79,7 +79,7 @@ App runs at **http://localhost:4200**
 
 | Carrier | URL |
 |---------|-----|
-| ONE Line | https://ecomm.one-line.com/one-ecom/manage-shipment/cargo-tracking |
+| ONE Line | https://www.one-line.com/one-ecom/manage-shipment/cargo-tracking |
 | MSC | https://www.msc.com/en/track-a-shipment |
 | OOCL | https://www.oocl.com/eng/ourservices/eservices/cargotracking/pages/cargotracking.aspx |
 

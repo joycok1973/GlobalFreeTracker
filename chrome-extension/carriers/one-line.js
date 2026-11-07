@@ -5,8 +5,8 @@ CARRIER_CONFIGS['ONEY'] = {
   // ONE-owned container codes + inherited NYK / MOL / "K" Line fleets (mapped via the container resolver)
   containerPrefixes: ['ONEU', 'NYKU', 'MOLU', 'MOAU', 'KKLU', 'KKFU'],
   stripPrefix:  true,   // ONE Line search uses the BL number without the ONEY prefix
-  hostname: 'ecomm.one-line.com',
-  url:      'https://ecomm.one-line.com/one-ecom/manage-shipment/cargo-tracking',
+  hostname: 'www.one-line.com',   // ecomm.one-line.com now redirects here
+  url:      'https://www.one-line.com/one-ecom/manage-shipment/cargo-tracking',
   inputSelectors: [
     // The placeholder follows the dropdown ("Search by BL No. …" / "Search by Container No. …"),
     // so match the stable "Search by" prefix to cover every search category.
