@@ -83,6 +83,8 @@ works if the extension is installed.
 ### FR-5 Footer
 - "Powered by Chrome Extension" and a "More details ↗" link to the Chrome Web Store
   listing (opens in a new tab, `noopener noreferrer`).
+- A disclaimer line below the footer: "This application does not collect or use any of
+  your data."
 
 ## 5. Contract with the extension
 
