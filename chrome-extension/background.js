@@ -136,10 +136,11 @@ function openTracking(bookingNo, sendResponse, scac, senderTabId) {
   console.log('[ShippingTracker] Carrier: %s (%s)%s for: %s', carrier.scac, searchType, chosen ? ' [manual]' : '', bookingNo);
 
   // A container number must be searched whole (prefix included); only BL / booking
-  // numbers get the 4-letter prefix stripped for carriers like ONE Line.
+  // numbers get the 4-letter prefix stripped for carriers like ONE Line — and only
+  // when the first 4 characters are all letters (otherwise there's no prefix to remove).
   const searchBookingNo = searchType === 'container'
     ? bookingNo
-    : (carrier.stripPrefix ? bookingNo.substring(4) : bookingNo);
+    : (carrier.stripPrefix && /^[A-Z]{4}/i.test(bookingNo) ? bookingNo.substring(4) : bookingNo);
 
   // Resolve final URL — prefer a per-type template (e.g. COSCO: container vs B/L sets
   // the page's trackingType), then a generic urlTemplate, else the plain url.
