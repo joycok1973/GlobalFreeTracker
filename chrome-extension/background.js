@@ -108,6 +108,12 @@ const MANUAL_SELECT_URL = 'https://tracking.globaltechmentor.com/extension/track
 function openTracking(bookingNo, sendResponse, scac, senderTabId) {
   const searchType = classifyQuery(bookingNo);          // 'container' | 'bl'
 
+  // A container number with hyphens/spaces (e.g. "TGHU-123456-7") is cleaned up
+  // before anything else uses it — carrier detection, the app URL and the search.
+  if (searchType === 'container') {
+    bookingNo = bookingNo.toUpperCase().replace(/[\s-]/g, '');
+  }
+
   // An explicit SCAC (user picked the carrier in the app) overrides auto-detection.
   const chosen  = scac ? CARRIER_CONFIGS[scac.toUpperCase()] : null;
   const carrier = chosen ?? resolveCarrier(bookingNo, searchType);
@@ -132,7 +138,7 @@ function openTracking(bookingNo, sendResponse, scac, senderTabId) {
   // A container number must be searched whole (prefix included); only BL / booking
   // numbers get the 4-letter prefix stripped for carriers like ONE Line.
   const searchBookingNo = searchType === 'container'
-    ? bookingNo.toUpperCase().replace(/[\s-]/g, '')
+    ? bookingNo
     : (carrier.stripPrefix ? bookingNo.substring(4) : bookingNo);
 
   // Resolve final URL — prefer a per-type template (e.g. COSCO: container vs B/L sets
