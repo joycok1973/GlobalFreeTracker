@@ -96,7 +96,7 @@ function resolveCarrier(value, queryType) {
 }
 
 // Web app used for manual carrier selection when the carrier can't be auto-detected.
-// (For local dev, point this at 'http://localhost:4200'.)
+// (For local dev, point this at 'http://localhost:8080/index.html' — see the web-app launch config.)
 const MANUAL_SELECT_URL = 'https://tracking.globaltechmentor.com/extension/tracker.html';
 
 // ── Copy the tracked number to the clipboard ──────────────────────────────────

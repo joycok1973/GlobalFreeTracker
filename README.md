@@ -1,90 +1,87 @@
-# Shipping Tracker — Angular App + Chrome Extension
+# MBL And Container Tracker — Chrome Extension + Web App
 
-Select a shipping carrier portal in the Angular app and open it instantly via the Chrome extension.
+Select an MBL, booking or container number on any web page, right-click, and choose
+**Track Shipment**. The extension detects the carrier, opens its tracking page, and
+fills in and submits the search for you.
+
+If the carrier can't be detected, the extension opens the **web app**, a lightweight
+HTML/JavaScript page where you pick the carrier with one click.
+
+Full product docs are in [kb/](kb/README.md).
 
 ---
 
-## Project Structure
+## Project structure
 
 ```
-chrome-extension/          ← Load this folder as an unpacked extension
+chrome-extension/        ← the extension (load this folder unpacked)
   manifest.json
-  background.js
-  content-script.js
-  icons/
+  background.js          ← context menu, carrier detection, tab + fill orchestration
+  content-script.js      ← bridge between the web app and the extension
+  offscreen.html/.js     ← clipboard copy (MV3 service workers have no DOM)
+  engine/fill-engine.js  ← injected into carrier pages: consent → type → submit
+  carriers/*.js          ← one config per carrier (prefixes, URL, selectors)
 
-angular-app/               ← Angular 17 web app (runs on localhost:4200)
-  src/
-    app/app.component.ts
-    app/app.component.html
-    app/app.component.css
-    main.ts
-    index.html
-    styles.css
-  package.json
-  angular.json
+web-app/                 ← fallback carrier picker (one static index.html, no build)
+deploy/                  ← hosted files: tracker.html (= web-app/index.html), privacy policy
+kb/                      ← PRDs / knowledge base
+dist/                    ← release zips for the Chrome Web Store
 ```
+
+`not-using-angular-app/` is the old Angular picker. It has been replaced by `web-app/`
+and is not used.
 
 ---
 
-## How It Works
+## How it works
 
 ```
-Angular App (localhost:4200)
-    │  window.postMessage({ action: 'OPEN_SHIPPING_URL', url })
+Select text → right-click → "Track Shipment"
+    │
     ▼
-Content Script (injected by extension into localhost:4200)
-    │  chrome.runtime.sendMessage({ action: 'OPEN_SHIPPING_URL', url })
-    ▼
-Background Service Worker
-    │  chrome.tabs.create({ url })
-    ▼
-New Chrome tab opens with the selected carrier portal
+background.js: classify (container vs BL) → detect carrier from 4-char prefix
+    │                                   │
+ detected                          not detected
+    │                                   │
+    │                                   ▼
+    │                 web app (tracker.html?v=<ver>&refno=<no>)
+    │                    user clicks a carrier
+    │                    window.postMessage({ action:'OPEN_SHIPPING_URL', bookingNo, scac })
+    │                    → content-script.js → background.js
+    ▼                                   ▼
+Carrier tracking page opens → fill engine dismisses cookies, sets search type,
+enters the number and submits. The number is also copied to the clipboard.
 ```
 
 ---
 
 ## Setup
 
-### 1. Load the Chrome Extension
+### Load the extension
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select the `chrome-extension/` folder.
+3. Select a number on any page → right-click → **Track Shipment**.
 
-1. Open Chrome and go to `chrome://extensions`
-2. Enable **Developer mode** (top-right toggle)
-3. Click **Load unpacked**
-4. Select the `chrome-extension/` folder
+### Web app
+- Production: `https://tracking.globaltechmentor.com/extension/tracker.html`
+  (`MANUAL_SELECT_URL` in `background.js`).
+- Local test: serve `web-app/` on port 8080 (this is the `web-app` config in
+  `.claude/launch.json`):
 
-### 2. Run the Angular App
+  ```bash
+  python -m http.server 8080 --bind 127.0.0.1 --directory web-app
+  ```
 
-```bash
-cd angular-app
-npm install
-npm start
-```
+  Open `http://localhost:8080/index.html?refno=TGHU1234567`. The manifest already lets
+  the content script run on `localhost:8080`. To make the extension's fallback open the
+  local copy, temporarily set `MANUAL_SELECT_URL` to `http://localhost:8080/index.html`.
 
-App runs at **http://localhost:4200**
-
-### 3. Use It
-
-1. Open **http://localhost:4200** in Chrome (extension must be loaded)
-2. Select a carrier from the dropdown:
-   - **ONE Line** — Cargo Tracking
-   - **MSC** — Track a Shipment
-   - **OOCL** — Cargo Tracking
-3. Click **Open in Browser via Extension**
-4. The carrier site opens in a new Chrome tab
+### Deploy the web app
+Copy `web-app/index.html` to `deploy/tracker.html` and upload it to the host.
 
 ---
 
-## Carrier Portals
-
-| Carrier | URL |
-|---------|-----|
-| ONE Line | https://www.one-line.com/one-ecom/manage-shipment/cargo-tracking |
-| MSC | https://www.msc.com/en/track-a-shipment |
-| OOCL | https://www.oocl.com/eng/ourservices/eservices/cargotracking/pages/cargotracking.aspx |
-
----
-
-## Security
-
-The background service worker validates every URL against an allowlist of trusted origins before opening a tab. Only the three carrier domains above are permitted.
+## Release
+1. Bump `version` in `chrome-extension/manifest.json` (this also cache-busts the web app).
+2. Zip `chrome-extension/` → `dist/mbl-container-tracker-<version>.zip`.
+3. Upload to the Chrome Web Store.

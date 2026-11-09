@@ -22,7 +22,7 @@ right-click number ──► extension detects carrier? ──yes──► carri
 
 ## Not covered
 
-- `angular-app/`: the old picker, no longer used (replaced by `web-app/`).
+- `not-using-angular-app/`: the old Angular picker, no longer used (replaced by `web-app/`).
 - Store assets (`*.png`, `images/`) and packaging (`dist/`, `*.crx`, `pem/`).
 
 ## Keeping these docs current

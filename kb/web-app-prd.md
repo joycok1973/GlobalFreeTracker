@@ -125,8 +125,11 @@ release.
 3. Upload it to the host at `/extension/tracker.html`.
 4. Optionally bump the extension version so `v=` changes and users get the new file.
 
-**Local testing:** serve `web-app/` from localhost and point `MANUAL_SELECT_URL` (and a
-content-script match) at it for the duration of the test.
+**Local testing:** serve `web-app/` on port 8080 (the `web-app` config in
+`.claude/launch.json`, or `python -m http.server 8080 --bind 127.0.0.1 --directory
+web-app`). The manifest already lets the content script run on `localhost:8080`. To have
+the extension open the local copy, temporarily set `MANUAL_SELECT_URL` to
+`http://localhost:8080/index.html`.
 
 ## 9. Known gaps and open items
 
@@ -134,8 +137,6 @@ content-script match) at it for the duration of the test.
   needs edits in both places. Possible fix: generate it, or have the extension supply
   the list.
 - `web-app/index.html` and `deploy/tracker.html` are two copies kept in sync by hand.
-- `web-app/README.md` gives the example host as `trace.divitsoftlabs.com` and calls
-  `angular-app` an alternative. Both are out of date.
 - The page can't tell whether the extension is installed: a click with no extension
   still shows "Opening…". Possible fix: have the content script send a "ready" message
   so the page can show an "Install the extension" hint instead.
