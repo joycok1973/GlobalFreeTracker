@@ -173,12 +173,13 @@
       statusTimer = setTimeout(() => { status.style.display = 'none'; }, 3500);
     }
 
-    // Container numbers (ISO 6346, e.g. "TGHU-123456-7") are used without hyphens/spaces.
+    // Spaces are removed from every number; container numbers (ISO 6346, e.g.
+    // "TGHU-123456-7") are also used without hyphens.
     const CONTAINER_RE = /^[A-Z]{3}[UJZ]\d{7}$/;
     function cleanTrackingNo(value) {
-      const upper = (value ?? '').trim().toUpperCase();
-      const compact = upper.replace(/[\s-]/g, '');
-      return CONTAINER_RE.test(compact) ? compact : upper;
+      const noSpaces = (value ?? '').replace(/\s/g, '').toUpperCase();
+      const compact = noSpaces.replace(/-/g, '');
+      return CONTAINER_RE.test(compact) ? compact : noSpaces;
     }
 
     // The extension opens this page with ?refno=… when it can't detect the carrier.
