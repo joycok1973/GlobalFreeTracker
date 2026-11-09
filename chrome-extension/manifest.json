@@ -31,7 +31,9 @@
     "http://elines.hedehk.com/*",
     "https://www.pilship.com/*",
     "https://www.sea-lead.com/*",
-    "https://www.sethshipping.com/*"
+    "https://www.sethshipping.com/*",
+    "https://www.interasia.cc/*",
+    "https://interasia.cc/*"
   ],
   "background": {
     "service_worker": "background.js"
