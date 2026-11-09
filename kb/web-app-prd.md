@@ -69,7 +69,7 @@ works if the extension is installed.
 - One button per entry in the inline `CARRIERS` array (`{ name, scac }`), in this
   order: ONE Line, MSC, OOCL, Evergreen, CMA-CGM, Maersk, HMM, Hapag-Lloyd, COSCO,
   Wan Hai, Yang Ming, Emirates Line, ZIM, SM Line, HEDE Hong Kong, PIL, Sea-Lead, Seth
-  Shipping, Vanguard Logistics (19 carriers).
+  Shipping, Vanguard Logistics, Interasia (20 carriers).
 - Hovering a chip shows its SCAC as a tooltip.
 - Track-Trace (`TRTR`) is deliberately left out.
 
