@@ -128,7 +128,8 @@
 
     <p class="disclaimer">
       This tool is completely free. Your privacy matters: we do not collect, store, or share any information you enter.<br />
-      <span id="contact">To see the developer contact,
+      If you have any suggestions or need a custom product, please contact the developer.
+      <span id="contact">To see the email,
         <button type="button" class="reveal-link" id="revealContact">click here</button>.</span>
     </p>
   </div>
@@ -190,7 +191,7 @@
     document.getElementById('revealContact').addEventListener('click', () => {
       const addr = ['joycok', 'gmail.com'].join('@');
       const contact = document.getElementById('contact');
-      contact.textContent = 'Developer contact: ';
+      contact.textContent = 'Email: ';
       const a = document.createElement('a');
       a.href = 'mailto:' + addr;
       a.textContent = addr;

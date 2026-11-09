@@ -83,8 +83,8 @@ works if the extension is installed.
 ### FR-5 Footer
 - "Powered by Chrome Extension" and a "More details ↗" link to the Chrome Web Store
   listing (opens in a new tab, `noopener noreferrer`).
-- A disclaimer below the footer: "This tool is completely free. Your privacy matters: we do not collect, store, or share any information you enter." plus "To see the developer contact, click here." Clicking reveals
-  "Developer contact: joycok@gmail.com" (mailto link); the address is built in JS, not in the HTML.
+- A disclaimer below the footer: "This tool is completely free. Your privacy matters: we do not collect, store, or share any information you enter." plus "If you have any suggestions or need a custom product, please contact the
+  developer. To see the email, click here." Clicking reveals "Email: joycok@gmail.com" (mailto link); the address is built in JS, not in the HTML.
 
 ## 5. Contract with the extension
 
