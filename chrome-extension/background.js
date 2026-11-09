@@ -22,6 +22,7 @@ importScripts(
   'carriers/sea-lead.js',
   'carriers/seth-shipping.js',
   'carriers/interasia.js',
+  'carriers/kmtc.js',
   'engine/fill-engine.js'
 );
 

@@ -218,6 +218,7 @@ the `CARRIERS` list in the web app.
 | SJHH | Sea-Lead | SJHH | — | Form, radio type selector, late consent |
 | SSPH | Seth Shipping | SSPH | — | Form, late consent |
 | VSLG | Vanguard Logistics | VSLG (stripped) | — | Form, late consent |
+| KMTC | KMTC | KMTC | — (site has no container search) | Form on hash-routed SPA, full B/L number |
 | IAAU | Interasia Lines | A98G, IAAU | IAAU | Form scoped to the Cargo Tracking box; results URL is encrypted, so no URL template |
 | TRTR | Track-Trace | — | — | Internal "not detected" marker; triggers manual selection |
 
