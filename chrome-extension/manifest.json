@@ -33,7 +33,8 @@
     "https://www.sea-lead.com/*",
     "https://www.sethshipping.com/*",
     "https://www.interasia.cc/*",
-    "https://interasia.cc/*"
+    "https://interasia.cc/*",
+    "https://www.ekmtc.com/*"
   ],
   "background": {
     "service_worker": "background.js"

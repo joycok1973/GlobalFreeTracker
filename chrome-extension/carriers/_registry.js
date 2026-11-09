@@ -23,6 +23,7 @@
 //  18  SJHH   Sea-Lead Shipping                  sea-lead.js
 //  19  SSPH   Seth Shipping                      seth-shipping.js
 //  20  IAAU   Interasia Lines                    interasia.js
-//  21  TRTR   Track-Trace (fallback aggregator)  track-trace.js
+//  21  KMTC   KMTC (Korea Marine Transport)      kmtc.js
+//  22  TRTR   Track-Trace (fallback aggregator)  track-trace.js
 // ─────────────────────────────────────────────────────────────────────────────
 var CARRIER_CONFIGS = {};
