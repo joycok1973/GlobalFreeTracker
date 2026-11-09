@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MBL And Container Tracker",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Track shipments from any webpage. Select a Container or MBL No, right-click, and choose *Track Shipment* to open the tracking page",
   "permissions": [
     "scripting",
