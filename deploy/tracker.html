@@ -173,14 +173,24 @@
       statusTimer = setTimeout(() => { status.style.display = 'none'; }, 3500);
     }
 
+    // Container numbers (ISO 6346, e.g. "TGHU-123456-7") are used without hyphens/spaces.
+    const CONTAINER_RE = /^[A-Z]{3}[UJZ]\d{7}$/;
+    function cleanTrackingNo(value) {
+      const upper = (value ?? '').trim().toUpperCase();
+      const compact = upper.replace(/[\s-]/g, '');
+      return CONTAINER_RE.test(compact) ? compact : upper;
+    }
+
     // The extension opens this page with ?refno=… when it can't detect the carrier.
     const refno = new URLSearchParams(location.search).get('refno');
-    if (refno) input.value = refno.trim().toUpperCase();
+    if (refno) input.value = cleanTrackingNo(refno);
     input.addEventListener('input', () => { input.value = input.value.toUpperCase(); });
+    input.addEventListener('change', () => { input.value = cleanTrackingNo(input.value); });
 
     // Clicking a carrier tells the extension which carrier to open for the entered number.
     function trackWithCarrier(carrier) {
-      const trackingNo = input.value.trim().toUpperCase();
+      const trackingNo = cleanTrackingNo(input.value);
+      input.value = trackingNo;
       if (!trackingNo) { showStatus('Enter an MBL or Container number first.', 'error'); return; }
       window.postMessage({ action: 'OPEN_SHIPPING_URL', bookingNo: trackingNo, scac: carrier.scac }, '*');
       showStatus('Opening ' + carrier.name + '…', 'success');
