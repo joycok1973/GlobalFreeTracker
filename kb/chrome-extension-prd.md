@@ -218,7 +218,7 @@ the `CARRIERS` list in the web app.
 | SJHH | Sea-Lead | SJHH | — | Form, radio type selector, late consent |
 | SSPH | Seth Shipping | SSPH | — | Form, late consent |
 | VSLG | Vanguard Logistics | VSLG (stripped) | — | Form, late consent |
-| IAAU | Interasia Lines | IAAU (unconfirmed) | IAAU | Form scoped to the Cargo Tracking box; results URL is encrypted, so no URL template |
+| IAAU | Interasia Lines | A98G, IAAU | IAAU | Form scoped to the Cargo Tracking box; results URL is encrypted, so no URL template |
 | TRTR | Track-Trace | — | — | Internal "not detected" marker; triggers manual selection |
 
 ## 7. Permissions
@@ -279,7 +279,7 @@ banner; if the extension was reloaded it shows a red banner and reloads the page
 - The supported-carriers comment in `carriers/_registry.js` is out of date: it lists
   Vanguard as `VGLD` and Emirates as `EMCU`, but the configs use `VSLG` and `EMIU`.
 - The `scrape()` hooks are unimplemented stubs.
-- Interasia's B/L prefix is unconfirmed: only `IAAU` is mapped, so B/Ls in any other format go to the manual picker.
+- Interasia: only one real B/L prefix is known so far (`A98G`, from `A98GX07222`). Other Interasia B/L prefixes go to the manual picker until they are added.
 - Sea-Lead, Seth and Vanguard have no `containerPrefixes`, so their container numbers
   always go to manual selection.
 - `pem/chrome-extension.pem` (the signing key) is committed to the repo.
