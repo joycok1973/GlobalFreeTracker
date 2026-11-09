@@ -61,7 +61,7 @@ The **right-click context menu is the only real entry point.**
 |---|---|
 | Context menu `Track Shipment: "<selection>"` on selected text, any page | **Primary** |
 | `postMessage` from the carrier picker web app (manual carrier choice) | **Secondary**, only reached when auto-detection fails |
-| `postMessage` from `http://localhost:4200` | Legacy dev hook for the old Angular app, which is no longer used |
+| `postMessage` from the web app served at `http://localhost:8080` | Local testing only |
 
 The toolbar action has a title only and no popup.
 
@@ -230,7 +230,7 @@ the `CARRIERS` list in the web app.
 | `offscreen` + `clipboardWrite` | Copy the number to the clipboard from the service worker |
 | `host_permissions` (21 carrier hosts) | Inject only on supported carrier sites |
 | content script on `tracking.globaltechmentor.com/extension/*` | Talk to the carrier picker |
-| content script on `localhost:4200/*` | Legacy dev hook; candidate for removal |
+| content script on `localhost:8080/*` | Local testing of the web app |
 
 **Privacy:** no data collection, storage, analytics or remote calls of its own. The
 number goes only to the carrier site the user is sent to. The policy is in
@@ -277,8 +277,6 @@ banner; if the extension was reloaded it shows a red banner and reloads the page
 
 - The supported-carriers comment in `carriers/_registry.js` is out of date: it lists
   Vanguard as `VGLD` and Emirates as `EMCU`, but the configs use `VSLG` and `EMIU`.
-- The manifest still matches `http://localhost:4200/*` (the old Angular app).
-- The root `README.md` still describes the old Angular + three-carrier design.
 - The `scrape()` hooks are unimplemented stubs.
 - Sea-Lead, Seth and Vanguard have no `containerPrefixes`, so their container numbers
   always go to manual selection.

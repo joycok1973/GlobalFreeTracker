@@ -2,10 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "angular-app",
-      "runtimeExecutable": "C:/Users/Admin/AppData/Roaming/nvm/v20.12.2/node.exe",
-      "runtimeArgs": ["-e", "process.chdir('angular-app'); require(process.cwd() + '/node_modules/@angular/cli/bin/ng.js')", "ng", "serve"],
-      "port": 4200
+      "name": "web-app",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8080", "--bind", "127.0.0.1", "--directory", "web-app"],
+      "port": 8080
     }
   ]
 }
