@@ -92,8 +92,11 @@
       padding: 0 32px 14px; text-align: center;
       font-size: 11px; line-height: 1.6; color: rgba(255, 255, 255, 0.45); letter-spacing: 0.2px;
     }
-    .disclaimer a { color: #4ea3f0; text-decoration: none; }
-    .disclaimer a:hover { color: #7bc0ff; text-decoration: underline; }
+    .disclaimer a, .reveal-link {
+      color: #4ea3f0; text-decoration: none; background: none; border: 0; padding: 0;
+      font: inherit; cursor: pointer;
+    }
+    .disclaimer a:hover, .reveal-link:hover { color: #7bc0ff; text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -125,7 +128,8 @@
 
     <p class="disclaimer">
       This application is free of cost and does not collect or use any of your data.<br />
-      Developer contact: <a href="mailto:joycok@gmail.com">joycok@gmail.com</a>
+      <span id="contact">To see the developer contact,
+        <button type="button" class="reveal-link" id="revealContact">click here</button>.</span>
     </p>
   </div>
 
@@ -180,6 +184,18 @@
       window.postMessage({ action: 'OPEN_SHIPPING_URL', bookingNo: trackingNo, scac: carrier.scac }, '*');
       showStatus('Opening ' + carrier.name + '…', 'success');
     }
+
+    // Developer contact: hidden until clicked. The address is assembled here (not in the
+    // HTML) so simple scrapers don't pick it up.
+    document.getElementById('revealContact').addEventListener('click', () => {
+      const addr = ['joycok', 'gmail.com'].join('@');
+      const contact = document.getElementById('contact');
+      contact.textContent = 'Developer contact: ';
+      const a = document.createElement('a');
+      a.href = 'mailto:' + addr;
+      a.textContent = addr;
+      contact.appendChild(a);
+    });
 
     const grid = document.getElementById('carriers');
     for (const c of CARRIERS) {
