@@ -18,7 +18,6 @@ chrome-extension/        ← the extension (load this folder unpacked)
   manifest.json
   background.js          ← context menu, carrier detection, tab + fill orchestration
   content-script.js      ← bridge between the web app and the extension
-  offscreen.html/.js     ← clipboard copy (MV3 service workers have no DOM)
   engine/fill-engine.js  ← injected into carrier pages: consent → type → submit
   carriers/*.js          ← one config per carrier (prefixes, URL, selectors)
 
@@ -50,7 +49,7 @@ background.js: classify (container vs BL) → detect carrier from 4-char prefix
     │                    → content-script.js → background.js
     ▼                                   ▼
 Carrier tracking page opens → fill engine dismisses cookies, sets search type,
-enters the number and submits. The number is also copied to the clipboard.
+enters the number and submits.
 ```
 
 ---

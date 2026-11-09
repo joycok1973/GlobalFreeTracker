@@ -37,7 +37,6 @@ carrier's results page with the search already run.**
   possible.
 - When detection fails, the user can pick the carrier in one click (the web app),
   without retyping the number.
-- If auto-fill fails on a carrier page, the number is already on the clipboard to paste.
 
 ### Non-goals
 - Scraping or showing tracking results inside the extension (the `scrape()` hooks in
@@ -96,7 +95,6 @@ Two separate prefix namespaces are built from all carrier configs at startup:
 
 ### FR-4 Manual carrier selection (fallback)
 When no carrier is detected and none was chosen:
-- Copy the number to the clipboard.
 - Open a new tab at
   `https://tracking.globaltechmentor.com/extension/tracker.html?v=<manifest version>&refno=<number>`.
   - `v` busts the cache, so bumping the manifest version forces the latest picker.
@@ -113,11 +111,10 @@ When no carrier is detected and none was chosen:
   form to fill. The extension only injects a script if there is a cookie banner to
   dismiss.
 
-### FR-6 Copy to clipboard
-- Every lookup copies **exactly what will go into the carrier's search box** (after
-  prefix stripping), so pasting by hand works if auto-fill fails.
-- Done through an offscreen document (`offscreen.html` / `offscreen.js`, reason
-  `CLIPBOARD`) using `execCommand('copy')`, because MV3 service workers have no DOM.
+### FR-6 No clipboard copy (removed in 1.0.7)
+- Earlier versions copied each tracked number to the clipboard. This was removed because
+  users run several lookups at once, and each one overwrote the clipboard. The
+  `offscreen` and `clipboardWrite` permissions were removed with it.
 
 ### FR-7 Auto-fill and submit (fill engine)
 `engine/fill-engine.js` → `fillBookingNumber(bookingNo, hostname, config, searchType)`
@@ -229,7 +226,6 @@ the `CARRIERS` list in the web app.
 | `contextMenus` | The right-click entry point |
 | `scripting` | Inject the fill engine into carrier pages |
 | `webNavigation` | Detect redirects (bot check → real page, two-step carriers) |
-| `offscreen` + `clipboardWrite` | Copy the number to the clipboard from the service worker |
 | `host_permissions` (carrier hosts; Interasia has both `www.` and bare) | Inject only on supported carrier sites |
 | content script on `tracking.globaltechmentor.com/extension/*` | Talk to the carrier picker |
 | content script on `localhost:8080/*` | Local testing of the web app |
@@ -247,7 +243,7 @@ number goes only to the carrier site the user is sent to. The policy is in
  contextMenus.onClicked          content-script.js ──runtime.sendMessage──┐
   │                                                                       │
   └──────────────► background.js (service worker) ◄───────────────────────┘
-                     classify → detect carrier → copy to clipboard (offscreen.html)
+                     classify → detect carrier
                      │
         ┌────────────┴─────────────┐
    not detected                 detected / chosen
@@ -269,9 +265,9 @@ banner; if the extension was reloaded it shows a red banner and reloads the page
 
 | # | Item | Notes |
 |---|---|---|
-| R-1 | Carrier sites change their HTML | Selectors break silently. Mitigations: multiple fallback selectors, clipboard copy, SPA retry. |
+| R-1 | Carrier sites change their HTML | Selectors break silently. Mitigations: multiple fallback selectors, SPA retry. |
 | R-2 | Anti-bot protection (OOCL, Hapag Cloudflare) | Inject only on load-complete, behave like a human, never try to solve challenges. |
-| R-3 | `pendingFills` lives only in service-worker memory | If Chrome stops the worker during a long bot check, the pending fill is lost and the user has to paste from the clipboard. Could move to `chrome.storage.session`. |
+| R-3 | `pendingFills` lives only in service-worker memory | If Chrome stops the worker during a long bot check, the pending fill is lost and the user has to type the number in by hand. Could move to `chrome.storage.session`. |
 | R-4 | Prefix collisions / leased boxes | Leased codes deliberately go to manual selection. |
 | R-5 | SCAC list duplicated in the web app | `CARRIERS` in the web app must match `carriers/*.js` by hand. |
 
