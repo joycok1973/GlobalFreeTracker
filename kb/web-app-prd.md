@@ -37,7 +37,7 @@ carrier** opens that carrier's tracking page with the search run.
 
 ```
 User right-clicks "TGHU1234567" → Track Shipment
-   │  (extension: no carrier detected; number copied to clipboard)
+   │  (extension: no carrier detected)
    ▼
 New tab: tracker.html?v=1.0.6&refno=TGHU1234567
    │  input already filled and upper-cased
