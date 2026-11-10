@@ -206,7 +206,7 @@ the `CARRIERS` list in the web app.
 | HLCU | Hapag-Lloyd | HLCU HLXU | HLBU HLXU HPLU HLCU UACU | Two-step: home page, then tracking app (Turnstile wait, in-box search icon) |
 | COSU | COSCO | COSU COSE (stripped) | COSU CBHU CCLU CSNU CSLU CBXU | URL template per type |
 | WHLC | Wan Hai | WHLC (stripped) | WHLU WHSU TPCU | Form, `<select>` type selector |
-| YMLU | Yang Ming | YMLU YMJA | YMLU YMMU | Form, Enter, late consent |
+| YMLU | Yang Ming | YMLU YMJA | YMLU YMMU | Textarea, Search button matched by text, late consent |
 | EMIU | Emirates Line | EMIV EMIU ESPU | ESPU ESDU | Form, click |
 | ZIMU | ZIM | ZIMU | ZIMU ZCSU ZCLU JXLU | Form inside shadow DOM |
 | SMLU | SM Line | SMLM (stripped) | SMCU | Form, type selector |
@@ -217,6 +217,7 @@ the `CARRIERS` list in the web app.
 | VSLG | Vanguard Logistics | VSLG (stripped) | — | Form, late consent |
 | KMTC | KMTC | KMTC | — (site has no container search) | Form on hash-routed SPA, full B/L number |
 | IAAU | Interasia Lines | A98G, IAAU | IAAU | Form scoped to the Cargo Tracking box; results URL is encrypted, so no URL template |
+| EMUL | Emu Lines | CA26 | — | URL template per type (Export dept); results open directly |
 | TRTR | Track-Trace | — | — | Internal "not detected" marker; triggers manual selection |
 
 ## 7. Permissions
