@@ -240,7 +240,19 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
     // so a single attempt would miss it and the click would never land.
     const SUBMIT_RETRIES = 12; // ~12 × 300 ms ≈ 3.6 s
     const isVisible = el => el.offsetParent !== null || el.getBoundingClientRect().width > 0;
+    // Buttons with no stable id/class (e.g. Yang Ming's React "Search") can be matched
+    // by their exact visible text via config.submitButtonText.
+    const wantText = config.submitButtonText?.trim().toLowerCase();
     for (let attempt = 0; attempt < SUBMIT_RETRIES; attempt++) {
+      if (wantText) {
+        const btn = $$('button, [role="button"], input[type="submit"], input[type="button"]')
+          .find(b => isVisible(b) && (b.textContent || b.value || '').trim().toLowerCase() === wantText);
+        if (btn && !btn.disabled) {
+          await humanClick(btn);
+          console.log('[ShippingTracker] Clicked submit by text "%s" (attempt %d)', config.submitButtonText, attempt + 1);
+          return 'click:text:' + config.submitButtonText;
+        }
+      }
       for (const sel of config.submitSelectors) {
         try {
           // Pick the first VISIBLE match, not just the first: pages like Evergreen's
