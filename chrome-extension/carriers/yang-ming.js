@@ -7,6 +7,10 @@ CARRIER_CONFIGS['YMLU'] = {
   hostname: 'www.yangming.com',
   url:      'https://www.yangming.com/en/esolution/cargo_tracking',
   inputSelectors: [
+    // Redesigned (Next.js/HeroUI) page: a multi-number <textarea>. Enter adds a line
+    // break there instead of searching, so we click the "Search" button below.
+    'textarea[data-slot="input"]',
+    'textarea',
     'input[id*="blNo" i]',
     'input[name*="blNo" i]',
     'input[id*="bl_no" i]',
@@ -22,7 +26,9 @@ CARRIER_CONFIGS['YMLU'] = {
     'input[type="text"]:not([type="hidden"])'
   ],
   submitSelectors: [],
-  submitMethod: 'enter',
+  submitButtonText: 'Search',
+  submitMethod: 'click',
+  noFormSubmit: true,
   // Yang Ming's cookie banner ("…Agree") only appears once results render, after the
   // fill — so poll for it post-submit and dismiss it (the "Agree" text is matched
   // generically; no stable selector needed).
