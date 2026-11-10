@@ -23,6 +23,7 @@ importScripts(
   'carriers/seth-shipping.js',
   'carriers/interasia.js',
   'carriers/kmtc.js',
+  'carriers/emu-lines.js',
   'engine/fill-engine.js'
 );
 
