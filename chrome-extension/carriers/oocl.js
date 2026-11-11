@@ -1,41 +1,45 @@
 // OOCL (Orient Overseas Container Line)
-// Tracking runs on OOCL's signed-in Control Tower (My OOCL Center) cargo-tracking
-// page. The public www.oocl.com tracker sits behind a Cloudflare bot check that
-// blocked automated filling, so we use the MOC page instead.
-//
-// Sign-in: the page requires a My OOCL Center session. If the user isn't signed in,
-// OOCL redirects to moc.oocl.com's sign-in page — the extension never types
-// credentials; the user signs in themselves (once per browser session) and re-runs
-// the search. We hold no host permission for moc.oocl.com, so nothing is ever
-// injected into the sign-in page.
 CARRIER_CONFIGS['OOLU'] = {
   scac: 'OOLU',
   prefixes: ['OOLU', 'OOCL'],
-  containerPrefixes: ['OOLU', 'OOCU'],
+  containerPrefixes: ['OOLU', 'OOCU'], // FFAU = Florens (COSCO/OOCL group leasing arm)
   stripPrefix: false,
-  hostname: 'controltower.digital.oocl.com',
-  url: 'https://controltower.digital.oocl.com/scct/moc/ct/cargoTrackingSearch',
-
-  // React + Ant Design SPA: the form renders after 'complete', so no
-  // injectOnComplete here — the engine's SPA observer waits for the input.
-  inputSelectors: ['input.search-input'],
-  submitSelectors: ['button.search-btn'],
+  // Inject only after the page has fully loaded (spinner stopped), not on
+  // DOMContentLoaded — so our script never competes with OOCL's own loading and the
+  // page loads as fast as a manual visit. The input + dropdown are also ready by then.
+  injectOnComplete: true,
+  hostname: 'www.oocl.com',
+  url: 'https://www.oocl.com/eng/ourservices/eservices/cargotracking/pages/cargotracking.aspx',
+  inputSelectors: [
+    '#SEARCH_NUMBER',
+    'input[name="SEARCH_NUMBER"]',
+    'input.filter-input',
+    'input[type="text"]:not([type="hidden"])'
+  ],
+  submitSelectors: ['#container_btn', 'a.btn-red[onclick*="ListeningCargoTrackingBtn"]'],
   submitMethod: 'click',
+  // #SEARCH_NUMBER is a filter/autocomplete box that fires per-keystroke logic
+  // (often a network request). Char-by-char typing triggers it ~11x per entry (and we
+  // enter twice), which kept the tab spinner busy. Instant fill sets the value in one
+  // shot, so OOCL's autocomplete fires at most once.
   typeMethod: 'instant',
 
-  // Ant Design select (.search-type-select): "Booking No." (default) ·
-  // "B/L No." · "Container No.". Options are .ant-select-item-option divs rendered
-  // into a popup after the selector is pressed. Selected before typing.
+  // OOCL is tricky: the search-type dropdown (#ooclCargoSelector, wrapper
+  // .cargoTrackingDropDrown) only appears a moment AFTER a number is typed, and
+  // selecting a category clears the input. Flow (afterInput): type the number -> wait
+  // until the dropdown is displayed -> pick the category -> re-enter the number ->
+  // click search. Options: "B/L #" (bl) · "Booking #" (booking) · "Container #" (cont).
   searchType: {
-    triggerSelector: '.search-type-select .ant-select-selector',
-    optionSelector: '.ant-select-dropdown .ant-select-item-option',
+    afterInput: true,
+    triggerSelector: '.cargoTrackingDropDrown button.dropdown-toggle', // bootstrap-select button
+    optionSelector: '.cargoTrackingDropDrown .dropdown-menu li a',    // option links (<span class="text">)
     labels: {
-      container: 'Container No.',
-      bl: 'B/L No.'
+      container: 'Container',   // -> "Container #"
+      bl: 'B/L'          // -> "B/L #"  (OOLU + 8-12 digits)
     }
   },
 
   scrape() {
-    // TODO: extract tracking results from the Control Tower page
+    // TODO: extract tracking results from OOCL page
   }
 };
