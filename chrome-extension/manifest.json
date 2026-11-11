@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "MBL And Container Tracker",
   "version": "1.0.11",
-  "description": "Track shipments from any webpage. Select a Container or MBL No, right-click, and choose *Track Shipment* to open the tracking page",
+  "description": "Track MBL and container numbers faster. Automatically identify shipping carriers and open their tracking websites with a right-click",
   "permissions": [
     "scripting",
     "contextMenus",
