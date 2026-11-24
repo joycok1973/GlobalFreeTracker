@@ -18,10 +18,15 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
   // Form lookups (input + submit) run against a query root. Normally that's the
   // document; carriers whose form lives inside a web component's open shadow root
   // (e.g. ZIM's <tracing-v1>) set config.shadowHost to that element's selector.
-  // Returns null while the component hasn't rendered its shadow root yet.
-  const queryRoot = () => config.shadowHost
-    ? (document.querySelector(config.shadowHost)?.shadowRoot ?? null)
-    : document;
+  // Sites flip between layouts (ZIM has shipped the form both inside <tracing-v1>
+  // and directly in the page), so when the host element isn't on the page we fall
+  // back to the document. Returns null only while the host exists but hasn't
+  // attached its shadow root yet.
+  const queryRoot = () => {
+    if (!config.shadowHost) return document;
+    const host = document.querySelector(config.shadowHost);
+    return host ? (host.shadowRoot ?? null) : document;
+  };
   const $  = sel => queryRoot()?.querySelector(sel) ?? null;
   const $$ = sel => [...(queryRoot()?.querySelectorAll(sel) ?? [])];
 
@@ -523,9 +528,12 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
   await dismissConsentBanner();
 
   // Shadow-DOM carriers: the MutationObserver fallback below can't see changes inside
-  // the shadow root, so poll (~10 s) until the component has rendered an input.
+  // the shadow root, so poll (~10 s) until the form's input has rendered (in the
+  // shadow root, or in the page itself when the site serves the light-DOM layout).
   if (config.shadowHost) {
-    for (let i = 0; i < 50 && !$('input, textarea'); i++) await sleep(200);
+    const visible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const hasInput = () => config.inputSelectors.some(sel => { try { return $$(sel).some(visible); } catch { return false; } });
+    for (let i = 0; i < 50 && !hasInput(); i++) await sleep(200);
   }
 
   const first = await tryFill();
