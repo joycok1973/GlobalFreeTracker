@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MBL And Container Tracker",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Track MBL and container numbers faster. Automatically identify shipping carriers and open their tracking websites with a right-click",
   "permissions": [
     "scripting",
