@@ -6,8 +6,9 @@ CARRIER_CONFIGS['ZIMU'] = {
   stripPrefix: false,
   hostname: 'www.zim.com',
   url:      'https://www.zim.com/tools/track-a-shipment',
-  // The tracking form is rendered inside the <tracing-v1> web component's open
-  // shadow root, so the fill engine must query there instead of the document.
+  // ZIM has served the tracking form both inside the <tracing-v1> web component's
+  // open shadow root and directly in the page. The engine queries the shadow root
+  // when <tracing-v1> is present and falls back to the document otherwise.
   shadowHost: 'tracing-v1',
   inputSelectors: [
     'input[id^="shipment-main-search" i]',
