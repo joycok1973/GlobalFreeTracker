@@ -3,7 +3,9 @@ CARRIER_CONFIGS['HDMU'] = {
   scac:     'HDMU',
   prefixes:    ['HDMU', 'HYDA'],
   containerPrefixes: ['HDMU', 'HMMU', 'HAMU'],
-  stripPrefix: false,
+  // HMM's B/L field takes the number without the 4-letter prefix (HDMU…).
+  // Container numbers are always searched whole (see background.js).
+  stripPrefix: true,
   hostname: 'www.hmm21.com',
   url:      'https://www.hmm21.com/e-service/general/trackNTrace/TrackNTrace.do',
   // Inject after page load so our script doesn't compete with the page's init.
