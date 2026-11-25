@@ -486,6 +486,44 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
     return null;
   }
 
+  // ── Site popups (e.g. Hapag-Lloyd's "Welcome to Tracking Beta!" tour) ──────
+  // config.closePopup = { textMatch: '<regex>', pollMs }: watch in the background for a
+  // visible dialog whose text matches, and click its close (X) button. Runs alongside
+  // the fill (not awaited) because the popup may appear before or after the search.
+  if (config.closePopup && !window.__stClosePopupRunning) {
+    window.__stClosePopupRunning = true;
+    const cp = config.closePopup;
+    const textRe = new RegExp(cp.textMatch, 'i');
+    const isVisible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const findCloseButton = () => {
+      const dialogs = [...document.querySelectorAll('[role="dialog"], [aria-modal="true"], dialog, [class*="modal" i]')]
+        .filter(d => isVisible(d) && textRe.test(d.innerText ?? ''));
+      for (const d of dialogs) {
+        const btn = [...d.querySelectorAll('button, [role="button"]')].find(b => isVisible(b) && (
+          /close|dismiss/i.test(b.getAttribute('aria-label') ?? '') ||
+          /close|dismiss/i.test(b.getAttribute('title') ?? '') ||
+          /close/i.test(b.className?.toString() ?? '') ||
+          /^\s*[×✕✖xX]\s*$/.test(b.textContent ?? '')
+        ));
+        if (btn) return btn;
+      }
+      return null;
+    };
+    (async () => {
+      const deadline = Date.now() + (cp.pollMs ?? 60000);
+      while (Date.now() < deadline) {
+        const btn = findCloseButton();
+        if (btn) {
+          await humanClick(btn);
+          console.log('[ShippingTracker] Closed popup on %s', hostname);
+          break;
+        }
+        await sleep(500);
+      }
+      window.__stClosePopupRunning = false;
+    })();
+  }
+
   // Optional per-carrier delay before first attempt (e.g. SPA needing extra init time).
   // Note: we intentionally do NOT wait for document.readyState === 'complete' — that
   // blocks on slow trailing resources (ads/analytics) and can delay the search by many
