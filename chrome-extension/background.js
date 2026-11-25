@@ -187,14 +187,28 @@ function openTracking(bookingNo, sendResponse, scac, senderTabId) {
   }
 }
 
-// ── Register context menu on install / update ─────────────────────────────────
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({
-    id:       'track-shipment',
-    title:    'Track Shipment: "%s"',
-    contexts: ['selection']
+// ── Register context menu ─────────────────────────────────────────────────────
+// Registering only in onInstalled is fragile: if that one event is missed (service
+// worker failed to start during install/update, profile sync, a reload while the
+// worker was busy) the item never comes back. So rebuild it every time the worker
+// starts — removeAll first so the create never fails with a duplicate-id error.
+function registerContextMenu() {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id:       'track-shipment',
+      title:    'Track Shipment: "%s"',
+      contexts: ['selection']
+    }, () => {
+      if (chrome.runtime.lastError) {
+        console.warn('[ShippingTracker] Context menu create failed:', chrome.runtime.lastError.message);
+      }
+    });
   });
-});
+}
+
+chrome.runtime.onInstalled.addListener(registerContextMenu);
+chrome.runtime.onStartup.addListener(registerContextMenu);
+registerContextMenu();
 
 // ── Context menu click — selected text on any page ────────────────────────────
 chrome.contextMenus.onClicked.addListener((info) => {
