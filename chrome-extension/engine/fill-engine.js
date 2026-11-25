@@ -506,6 +506,20 @@ async function fillBookingNumber(bookingNo, hostname, config, searchType) {
           /^\s*[×✕✖xX]\s*$/.test(b.textContent ?? '')
         ));
         if (btn) return btn;
+        // Fallback: an icon-only button (no text, just an SVG/icon) in the dialog's top
+        // area — e.g. Hapag-Lloyd's Quasar dialog X has no aria-label, title or text.
+        // Position is measured against the smallest box holding both the button and the
+        // popup text (the visible card), since the dialog root is often full-screen.
+        const iconBtn = [...d.querySelectorAll('button, [role="button"]')].find(b => {
+          if (!isVisible(b) || (b.textContent ?? '').trim() !== '') return false;
+          if (!b.querySelector('svg, i, [class*="icon" i]')) return false;
+          let card = b.parentElement;
+          while (card && card !== d && !textRe.test(card.innerText ?? '')) card = card.parentElement;
+          const cr = (card ?? d).getBoundingClientRect();
+          const r = b.getBoundingClientRect();
+          return r.top - cr.top < 120 && r.left > cr.left + cr.width / 2;   // top-right corner
+        });
+        if (iconBtn) return iconBtn;
       }
       return null;
     };
