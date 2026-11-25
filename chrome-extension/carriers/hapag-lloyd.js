@@ -50,6 +50,12 @@ CARRIER_CONFIGS['HLCU'] = {
       appearTimeoutMs: 8000,      // widget not shown within 8 s → fill right away
       timeoutMs:       90000      // give the check up to 90 s to pass
     },
+    // The Tracking app opens a "Welcome to Tracking Beta!" tour dialog (1 of 3) over
+    // the results — close it with its X button whenever it shows up.
+    closePopup: {
+      textMatch: 'Welcome to Tracking Beta|Tracking Beta',
+      pollMs:    120000   // covers the Cloudflare wait + search + results render
+    },
     submitMethod: 'click',
     submitNearInput: true,        // Search is a magnifier icon inside the input box, not a submit button
     noFormSubmit: true,           // never native-submit: it reloads the page and loses the number
