@@ -10,12 +10,13 @@ CARRIER_CONFIGS['COSU'] = {
   consentSelectors: ['button.btnBlue.ivu-btn-primary', 'button.btnBlue'],
   hostname:    'elines.coscoshipping.com',
   url:         'https://elines.coscoshipping.com/ebusiness/cargoTracking',
-  urlTemplate: 'https://elines.coscoshipping.com/ebusiness/cargoTracking?trackingType=BILLOFLADING&number={bookingNo}',
-  // Per-type URL: a container is searched as a container (the page's "Container No."
-  // dropdown is driven by trackingType in the URL), a BL as a Bill of Lading.
+  urlTemplate: 'https://elines.coscoshipping.com/ebusiness/cargoTracking?trackingType=BOOKING&number={bookingNo}',
+  // Per-type URL: a container is searched as a container, and a non-container number
+  // (BL or booking) is searched as "Booking No." — the page's dropdown is driven by
+  // trackingType in the URL.
   urlTemplateByType: {
     container: 'https://elines.coscoshipping.com/ebusiness/cargoTracking?trackingType=CONTAINER&number={bookingNo}',
-    bl:        'https://elines.coscoshipping.com/ebusiness/cargoTracking?trackingType=BILLOFLADING&number={bookingNo}'
+    bl:        'https://elines.coscoshipping.com/ebusiness/cargoTracking?trackingType=BOOKING&number={bookingNo}'
   },
   inputSelectors: [],
   submitSelectors: [],
